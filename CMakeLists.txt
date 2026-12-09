@@ -1,25 +1,21 @@
-cmake_minimum_required(VERSION 3.16)
-project(vinyl_catalog LANGUAGES CXX)
+# Ядро: логика без сети и без GUI (покрывается тестами, нужен только Qt Core).
+add_library(vinyl_core STATIC
+    core/record.hpp core/record.cpp
+    core/catalog.hpp core/catalog.cpp
+    core/storage.hpp core/storage.cpp
+    core/protocol.hpp core/protocol.cpp
+    core/command_handler.hpp core/command_handler.cpp
+    core/record_table_model.hpp core/record_table_model.cpp
+)
+target_include_directories(vinyl_core PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/core)
+target_link_libraries(vinyl_core PUBLIC Qt6::Core)
 
-set(CMAKE_AUTOMOC ON)
-set(CMAKE_CXX_STANDARD 17)
-set(CMAKE_CXX_STANDARD_REQUIRED ON)
-
-if(MSVC)
-    add_compile_options(/utf-8)   # в исходниках есть русский текст
-endif()
-
-option(ENABLE_COVERAGE "Собирать с gcov-инструментацией (GCC/Clang)" OFF)
-if(ENABLE_COVERAGE)
-    add_compile_options(--coverage -O0 -g)
-    add_link_options(--coverage)
-endif()
-
-find_package(Qt6 REQUIRED COMPONENTS Core Network Widgets Test)
-
-enable_testing()
-
-add_subdirectory(src)      # vinyl_core, vinyl_net
-add_subdirectory(server)   # vinyl_server
-add_subdirectory(client)   # vinyl_client (GUI)
-add_subdirectory(tests)
+# Сетевой слой: сервер, клиентское соединение, MusicBrainz.
+add_library(vinyl_net STATIC
+    net/metadata_provider.hpp
+    net/musicbrainz_provider.hpp net/musicbrainz_provider.cpp
+    net/server.hpp net/server.cpp
+    net/client_connection.hpp net/client_connection.cpp
+)
+target_include_directories(vinyl_net PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/net)
+target_link_libraries(vinyl_net PUBLIC vinyl_core Qt6::Network)
