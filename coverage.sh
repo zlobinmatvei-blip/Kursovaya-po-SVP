@@ -10,10 +10,10 @@ lcov --directory "$BUILD" --zerocounters
 ctest --test-dir "$BUILD" --output-on-failure
 
 lcov --capture --directory "$BUILD" --output-file "$BUILD/all.info" \
-     --ignore-errors mismatch,inconsistent,unused
+     --ignore-errors mismatch,inconsistent,unused,format,unsupported,empty,negative
 # Оставляем только логику: без Qt, тестов, автогенерации и GUI-клиента
-lcov --remove "$BUILD/all.info" '/usr/*' '*/tests/*' '*_autogen/*' '*/client/*' '*/server/main.cpp' \
-     --output-file "$BUILD/filtered.info" --ignore-errors unused
-lcov --summary "$BUILD/filtered.info"
-genhtml "$BUILD/filtered.info" --output-directory "$BUILD/coverage"
+lcov --remove "$BUILD/all.info" '/usr/*' '*/tests/*' '*_autogen/*' '*/build-cov/*' '/opt/homebrew/*' '/Library/*' '/Applications/*' '*/client/*' '*/server/main.cpp' \
+     --output-file "$BUILD/filtered.info" --ignore-errors mismatch,inconsistent,unused,format,unsupported,empty,negative
+lcov --summary "$BUILD/filtered.info" --ignore-errors mismatch,inconsistent,unused,format,unsupported,empty,negative
+genhtml "$BUILD/filtered.info" --output-directory "$BUILD/coverage" --ignore-errors mismatch,inconsistent,unused,format,unsupported,empty,negative
 echo "Отчёт: $BUILD/coverage/index.html"
